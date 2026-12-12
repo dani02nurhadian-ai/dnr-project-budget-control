@@ -1,0 +1,2 @@
+[functions.get-shared-transaction-photo]
+verify_jwt = false

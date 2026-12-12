@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNR Control | Project Finance Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+  --bg:#f5f7fb;--surface:#fff;--surface-2:#f8fafc;--ink:#172033;--muted:#748094;
+  --line:#e7ebf2;--brand:#635bdb;--brand-dark:#5148c7;--brand-soft:#efeeff;
+  --green:#15966a;--green-soft:#e9f8f1;--red:#d94b55;--shadow:0 8px 28px rgba(26,35,66,.055);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);font-size:14px}
+.wrap{max-width:none;margin:0 0 0 252px;padding:28px 34px 48px;min-height:100vh}
+.sidebar{position:fixed;z-index:20;inset:0 auto 0 0;width:252px;background:#171a2d;color:#fff;padding:26px 17px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:3px 10px 30px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#887fff,#5a51d6);display:grid;place-items:center;font-weight:800;font-size:16px;box-shadow:0 5px 18px #635bdb55}
+.brand-name{font-weight:750;letter-spacing:.2px;font-size:15px}.brand-sub{font-size:10px;color:#a6abc0;margin-top:3px;letter-spacing:1.2px}
+.nav-caption{font-size:10px;color:#858ba5;font-weight:700;letter-spacing:1.5px;padding:12px 12px 9px}
+.nav-link{display:flex;align-items:center;gap:12px;color:#b9bfd2;text-decoration:none;padding:11px 12px;border-radius:10px;margin:2px 0;font-weight:550;transition:.2s}
+.nav-link:hover,.nav-link.active{background:#292d49;color:#fff}.nav-link.active{box-shadow:inset 3px 0 #8c84ff}
+.nav-link svg{width:17px;height:17px;stroke-width:1.8}
+.sidebar-bottom{margin-top:auto;padding:14px 12px;border-top:1px solid #30334a;color:#8e95ae;font-size:11px;line-height:1.7}
+.sidebar-bottom strong{display:block;color:#dce0ed;font-size:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+header h1{font-size:24px;margin:0;font-weight:750;letter-spacing:-.7px}
+header .muted{margin-top:6px}
+h2{font-size:16px;margin:0 0 17px;font-weight:700;letter-spacing:-.2px}
+p{color:var(--muted);line-height:1.6}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:21px;margin:15px 0;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.grid .card{margin:0;min-height:128px;position:relative;overflow:hidden}
+.stat{font-size:25px;font-weight:780;margin-top:10px;letter-spacing:-.8px;color:#202941}
+.muted{color:var(--muted);font-size:12px}
+input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid #dce2ec;border-radius:9px;background:#fff;color:var(--ink);outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:#8c84ff;box-shadow:0 0 0 3px #635bdb18}
+label{font-size:12px;color:#4b556b;font-weight:650;display:block;margin:11px 0 7px}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--brand);color:white;font-weight:650;cursor:pointer;transition:.2s;box-shadow:0 3px 8px #635bdb22}
+button:hover{background:var(--brand-dark);transform:translateY(-1px)}
+button.secondary{background:#f0f2f8;color:#48536a;box-shadow:none}
+button.secondary:hover{background:#e7eaf2}
+button.danger{background:#b42318}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid #edf0f5;white-space:nowrap}
+th{color:#8992a4;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;background:#fbfcfe}
+tbody tr:hover{background:#fafaff}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.hidden{display:none!important}.notice{padding:12px 14px;border-radius:10px;background:#efeeff;color:#5148c7;margin:12px 0;border:1px solid #e0deff}
+.error{background:#fff0f0;color:#b42318;border-color:#ffd9d9}.success{background:#ecfdf3;color:#027a48}
+.pill{display:inline-flex;align-items:center;border-radius:99px;background:#f0f2f8;padding:5px 10px;font-size:11px;font-weight:700;color:#667085}
+a{color:var(--brand);word-break:break-all}.right{display:flex;gap:10px;align-items:center}
+#who{background:#f0f2f8;border-radius:99px;padding:8px 12px}
+#login{max-width:440px;margin:12vh auto!important;padding:30px}
+#login h2{font-size:21px}
+#login button{width:100%;margin-top:5px}
+#admin>.card:first-child{background:linear-gradient(110deg,#fff,#fafaff)}
+#admin>.grid{margin:15px 0}
+#incomeTotal{color:var(--green)}#serviceTotal{color:#d28a2c}#purchaseTotal{color:#d94b55}#assetTotal{color:#7c4dbe}#balanceTotal{color:var(--brand)}
+#monitor .grid>div{padding:10px}
+#monitor .stat{font-size:23px}
+#logout{padding:9px 13px}
+button svg{width:15px;height:15px;vertical-align:middle;margin-right:6px}
+.section-kicker{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa2b3;font-weight:750;margin-bottom:7px}
+.table-actions{display:flex;gap:6px;align-items:center}.table-actions button{padding:7px 9px;font-size:12px;box-shadow:none}
+.summary-project-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;max-height:240px;overflow:auto}
+.summary-project-option{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:9px;margin:0;font-weight:500}
+.summary-project-option input{width:auto;margin:0;flex:0 0 auto}
+.summary-project-option span{overflow:hidden;text-overflow:ellipsis}
+.page-section{display:none}
+.page-section.active{display:block}
+.photo-preview{display:block;max-width:min(100%,720px);max-height:70vh;margin:12px auto;border-radius:10px}
+@media(max-width:850px){.sidebar{width:76px;padding:20px 10px}.brand{justify-content:center;padding:3px 0 28px}.brand-name,.brand-sub,.nav-caption,.nav-link span,.sidebar-bottom{display:none}.nav-link{justify-content:center;padding:13px}.nav-link svg{width:19px;height:19px}.wrap{margin-left:76px;padding:22px 18px 36px}}
+@media(max-width:600px){.wrap{padding:15px 12px 28px}header{align-items:flex-start;flex-direction:column}header h1{font-size:21px}.right{width:100%;justify-content:space-between}.card{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.grid .card{padding:14px;min-height:112px}.stat{font-size:19px}.row>*{min-width:100%}#login{margin:8vh auto!important}.sidebar{width:58px;padding:16px 6px}.wrap{margin-left:58px}}
+@media print{.sidebar,header,#login,#logout,button,.no-print{display:none!important}.wrap{margin:0;padding:0}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap"><aside class="sidebar">
+  <div class="brand"><div class="brand-mark">D</div><div><div class="brand-name">DNR CONTROL</div><div class="brand-sub">PROJECT FINANCE</div></div></div>
+  <div class="nav-caption">WORKSPACE</div>
+  <a class="nav-link active" href="#dashboard-page" data-page="dashboard-page"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+  <a class="nav-link" href="#project-form" data-page="project-form"><i data-lucide="folder-kanban"></i><span>Manajemen Proyek</span></a>
+  <a class="nav-link" href="#transaction-form" data-page="transaction-form"><i data-lucide="arrow-left-right"></i><span>Input Transaksi</span></a>
+  <a class="nav-link" href="#transaction-history" data-page="transaction-history"><i data-lucide="receipt-text"></i><span>Riwayat Transaksi</span></a>
+  <a class="nav-link" href="#budget-summary" data-page="budget-summary"><i data-lucide="chart-no-axes-combined"></i><span>Rekapitulasi Anggaran</span></a>
+  <a class="nav-link" href="#share-panel" data-page="share-panel"><i data-lucide="share-2"></i><span>Monitor Proyek</span></a>
+  <div class="sidebar-bottom"><strong>DNR Project Budget</strong>Financial overview &amp; cashflow management<br>v1.1 · Supabase connected</div>
+</aside>
+<header><div><h1>DNR Project Budget Control</h1><div class="muted">Kontrol cashflow proyek · Mata uang IDR</div></div><div class="right"><span id="who" class="muted"></span><button id="logout" class="secondary hidden">Keluar</button></div></header>
+<div id="message" class="notice hidden"></div>
+<section id="photoViewer" class="card hidden"><div class="row"><h2>Foto transaksi</h2><button id="closePhotoViewer" class="secondary">Tutup foto</button></div><img id="photoPreview" class="photo-preview" alt="Foto transaksi"></section>
+<section id="login" class="card" style="max-width:440px;margin:50px auto">
+<h2>Login Super User</h2><p>Masuk menggunakan akun administrator Supabase yang telah dibuat.</p>
+<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="email administrator">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div style="margin-top:15px"><button id="loginBtn">Masuk</button></div>
+</section>
+<main id="admin" class="hidden">
+<div class="card"><div class="row"><div><label>Pilih proyek</label><select id="projectSelect"><option value="">Pilih proyek...</option></select></div><div><label>&nbsp;</label><button id="refresh" class="secondary"><i data-lucide="refresh-cw"></i>Muat ulang</button></div></div></div>
+<section id="dashboard-page" class="page-section active">
+<div class="grid">
+<div class="card"><div class="muted">Total uang masuk</div><div id="incomeTotal" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Total biaya jasa</div><div id="serviceTotal" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Total pembelian barang</div><div id="purchaseTotal" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Total biaya Aset (Tools Consumable)</div><div id="assetTotal" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Saldo cashflow</div><div id="balanceTotal" class="stat">Rp0</div></div>
+</div>
+</section>
+<section class="card page-section" id="budget-summary">
+<div class="section-kicker">Budget overview</div><h2>Rekapitulasi anggaran bulanan</h2>
+<p class="muted">Pilih satu atau beberapa proyek. Nilai transaksi dari proyek terpilih akan digabung per bulan.</p>
+<div class="row"><div><strong>Proyek yang direkap</strong><div id="summaryProjectCount" class="muted">0 proyek dipilih</div></div><div><label>&nbsp;</label><button id="summarySelectAll" type="button" class="secondary">Pilih semua</button></div><div><label>&nbsp;</label><button id="summarySelectNone" type="button" class="secondary">Kosongkan pilihan</button></div><div><label>&nbsp;</label><button id="refreshSummary" type="button"><i data-lucide="refresh-cw"></i>Hitung rekap</button></div></div>
+<div id="summaryProjectOptions" class="summary-project-options"></div>
+<div class="grid" style="margin-top:16px">
+<div class="card"><div class="muted">Total uang masuk</div><div id="summaryIncome" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Total biaya jasa</div><div id="summaryService" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Total pembelian barang</div><div id="summaryPurchase" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Total biaya Aset (Tools Consumable)</div><div id="summaryAsset" class="stat">Rp0</div></div>
+<div class="card"><div class="muted">Saldo cashflow gabungan</div><div id="summaryBalance" class="stat">Rp0</div></div>
+</div>
+<div class="scroll"><table><thead><tr><th>Bulan</th><th>Jumlah proyek</th><th>Uang masuk</th><th>Biaya jasa</th><th>Pembelian barang</th><th>Biaya aset / Tools Consumable</th><th>Saldo cashflow</th></tr></thead><tbody id="summaryRows"><tr><td colspan="7">Pilih proyek, lalu tekan Hitung rekap.</td></tr></tbody></table></div>
+</section>
+<section class="card page-section" id="project-form"><div class="section-kicker">Workspace setup</div><h2>Tambah proyek</h2><div class="row">
+<div><label>Nama proyek</label><input id="projectName" placeholder="Contoh: Simulator Poltrada"></div>
+<div><label>Kode proyek</label><input id="projectCode" placeholder="Contoh: VSIM-001"></div>
+<div><label>Klien (opsional)</label><input id="projectClient" placeholder="Nama klien"></div>
+<div><label>&nbsp;</label><button id="addProject"><i data-lucide="plus"></i>Simpan proyek</button></div>
+</div>
+<div style="height:1px;background:var(--line);margin:20px 0"></div>
+<div class="section-kicker">Project settings</div>
+<h2>Edit proyek terpilih</h2>
+<p class="muted">Pilih proyek pada bagian atas dashboard, lalu ubah nama, kode, atau klien di bawah ini.</p>
+<div class="row">
+<div><label>Nama proyek</label><input id="editProjectName" placeholder="Nama proyek" autocomplete="off"></div>
+<div><label>Kode proyek</label><input id="editProjectCode" placeholder="Kode proyek"></div>
+<div><label>Klien</label><input id="editProjectClient" placeholder="Nama klien"></div>
+<div><label>&nbsp;</label><button id="updateProject"><i data-lucide="save"></i>Update proyek</button></div>
+<div><label>&nbsp;</label><button id="deleteProject" class="danger"><i data-lucide="trash-2"></i>Hapus proyek</button></div>
+</div>
+</section>
+<section class="card page-section" id="transaction-form"><div class="section-kicker">Financial entry</div><h2>Input transaksi</h2><div class="grid">
+<div><label>Tanggal</label><input id="txDate" type="date"></div>
+<div><label>Kategori</label><select id="txType"><option value="income">Uang masuk</option><option value="service">Jasa</option><option value="purchase">Pembelian barang</option><option value="consumable">Tools Consumable</option></select></div>
+<div><label>Nominal (Rp)</label><input id="txAmount" type="number" min="1" step="1" placeholder="0"></div>
+<div><label>Uraian</label><input id="txDesc" placeholder="Contoh: Pembelian bearing"></div>
+<div><label>Qty (opsional)</label><input id="txQty" type="number" step="0.001"></div>
+<div><label>Satuan (opsional)</label><input id="txUnit" placeholder="pcs, unit, lot"></div>
+<div><label>Vendor / pihak (opsional)</label><input id="txParty" placeholder="Nama vendor / pemberi dana"></div>
+<div><label>No. referensi (opsional)</label><input id="txRef" placeholder="No. invoice / bukti"></div>
+<div><label>Foto (opsional, maks. 10 MB)</label><input id="txPhoto" type="file" accept="image/*"></div>
+</div><label>Catatan (opsional)</label><textarea id="txNote" rows="2"></textarea><div id="editPhotoOptions" class="hidden"><label><input id="removeTxPhoto" type="checkbox" style="width:auto;margin-right:8px">Hapus foto yang sudah tersimpan</label></div><div class="row" style="margin-top:13px"><button id="addTx"><i data-lucide="save"></i>Simpan transaksi</button><button id="cancelTxEdit" class="secondary hidden" type="button">Batalkan edit</button></div></section>
+<section class="card page-section" id="transaction-history"><div class="section-kicker">Activity log</div><div class="row"><div><h2>Riwayat transaksi</h2></div><div><label>Periode laporan</label><select id="period"><option value="all">Semua tanggal</option><option value="week">7 hari terakhir</option><option value="month">Bulan berjalan</option></select></div><div><label>&nbsp;</label><button id="csv" class="secondary"><i data-lucide="download"></i>Ekspor CSV</button></div><div><label>&nbsp;</label><button id="print" class="secondary"><i data-lucide="printer"></i>Cetak / PDF</button></div></div><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Uraian</th><th>Qty</th><th>Satuan</th><th>Vendor / pihak</th><th>No. referensi</th><th>Nominal</th><th>Catatan</th><th>Foto</th><th>Aksi</th></tr></thead><tbody id="txRows"><tr><td colspan="11">Pilih proyek.</td></tr></tbody></table></div></section>
+<section class="card page-section" id="share-panel"><div class="section-kicker">External access</div><h2>Link monitor proyek (hanya baca)</h2><p class="muted">Link laporan biasa hanya menampilkan status Foto/Kosong. Link foto berisi kunci dekripsi pada fragmen URL; bagikan hanya kepada orang yang diizinkan melihat foto.</p><div class="row"><div><label>Nama link (opsional)</label><input id="shareLabel" placeholder="Contoh: Monitor klien"></div><div><label>Akses foto</label><select id="sharePhotoAccess"><option value="no">Laporan saja (tanpa foto)</option><option value="yes">Laporan + foto (link privat)</option></select></div><div><label>&nbsp;</label><button id="makeShare"><i data-lucide="link"></i>Buat link monitor</button></div></div><div id="shareResult" class="notice hidden"></div></section>
+</main>
+<section id="monitor" class="hidden">
+<div class="card"><span class="pill">MODE MONITOR · HANYA BACA</span><h2 id="monitorName" style="margin-top:12px">Proyek</h2><div class="grid"><div><div class="muted">Uang masuk</div><div class="stat" id="mIncome">Rp0</div></div><div><div class="muted">Biaya jasa</div><div class="stat" id="mService">Rp0</div></div><div><div class="muted">Pembelian barang</div><div class="stat" id="mPurchase">Rp0</div></div><div><div class="muted">Total biaya Aset (Tools Consumable)</div><div class="stat" id="mAsset">Rp0</div></div><div><div class="muted">Saldo</div><div class="stat" id="mBalance">Rp0</div></div></div></div>
+<div class="card"><h2>Riwayat transaksi</h2><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Uraian</th><th>Qty</th><th>Satuan</th><th>Vendor / pihak</th><th>No. referensi</th><th>Nominal</th><th>Catatan</th><th>Foto</th></tr></thead><tbody id="mRows"></tbody></table></div></div>
+</section>
+</div>
+<script>
+const SUPABASE_URL='https://yzbqonlllebzddowbscq.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_LNBdGhdfnC6CfjcvXrGHeQ_GO-UCcpv';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const PHOTO_BUCKET='dnr-tx-photo-ciphertext';
+let projects=[],transactions=[],activeProject=null,editingTransactionId=null,monitorPhotoKey=null,monitorToken=null,monitorCanViewPhotos=false,currentPhotoUrl=null;
+let summaryProjectIds=new Set(),summaryKnownProjectIds=new Set(),summarySelectionInitialized=false;
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
+const types={income:'Uang masuk',service:'Jasa',purchase:'Pembelian barang',consumable:'Tools Consumable'};
+function message(t,err=false){$('message').textContent=t;$('message').className='notice'+(err?' error':'');$('message').classList.remove('hidden')}
+function showAdminPage(pageId){
+ const page=document.getElementById(pageId);
+ if(!page||!page.classList.contains('page-section'))return;
+ document.querySelectorAll('.page-section').forEach(section=>section.classList.toggle('active',section===page));
+ document.querySelectorAll('.nav-link[data-page]').forEach(link=>link.classList.toggle('active',link.dataset.page===pageId));
+}
+function sums(rows){return rows.reduce((a,r)=>{a[r.type]=(a[r.type]||0)+Number(r.amount);return a},{})}
+function totals(rows,prefix=''){const s=sums(rows),i=s.income||0,j=s.service||0,b=s.purchase||0;$(`${prefix}Income` in window?`${prefix}Income`:`${prefix}Income`);return {i,j,b,bal:i-j-b}}
+function renderTotals(rows,mon=false){const s=sums(rows),i=s.income||0,j=s.service||0,b=s.purchase||0,a=s.consumable||0;const ids=mon?['mIncome','mService','mPurchase','mAsset','mBalance']:['incomeTotal','serviceTotal','purchaseTotal','assetTotal','balanceTotal'];[i,j,b,a,i-j-b-a].forEach((v,k)=>$(ids[k]).textContent=rupiah(v))}
+function filtered(){let r=transactions.slice(),p=$('period').value,now=new Date();if(p==='week'){let d=new Date();d.setDate(d.getDate()-7);r=r.filter(x=>new Date(x.transaction_date+'T00:00:00')>=d)}if(p==='month')r=r.filter(x=>x.transaction_date.slice(0,7)===now.toISOString().slice(0,7));return r}
+function updateSummaryProjectCount(){$('summaryProjectCount').textContent=`${summaryProjectIds.size} proyek dipilih`}
+function renderSummaryProjectOptions(){
+ const host=$('summaryProjectOptions');
+ if(!projects.length){host.textContent='Belum ada proyek.';updateSummaryProjectCount();return}
+ host.innerHTML=projects.map(p=>`<label class="summary-project-option"><input class="summary-project-checkbox" type="checkbox" value="${escapeHtml(p.id)}"${summaryProjectIds.has(String(p.id))?' checked':''}><span>${escapeHtml([p.code,p.name].filter(Boolean).join(' · '))}</span></label>`).join('');
+ updateSummaryProjectCount();
+}
+function syncSummaryProjectSelection(){
+ const currentIds=new Set(projects.map(p=>String(p.id)));
+ if(!summarySelectionInitialized){summaryProjectIds=new Set(currentIds);summarySelectionInitialized=true}
+ else{
+  for(const id of summaryProjectIds)if(!currentIds.has(id))summaryProjectIds.delete(id);
+  for(const id of currentIds)if(!summaryKnownProjectIds.has(id))summaryProjectIds.add(id);
+ }
+ summaryKnownProjectIds=currentIds;
+ renderSummaryProjectOptions();
+}
+function setSummaryTotals(totals){
+ $('summaryIncome').textContent=rupiah(totals.income);
+ $('summaryService').textContent=rupiah(totals.service);
+ $('summaryPurchase').textContent=rupiah(totals.purchase);
+ $('summaryAsset').textContent=rupiah(totals.consumable);
+ $('summaryBalance').textContent=rupiah(totals.income-totals.service-totals.purchase-totals.consumable);
+}
+async function refreshBudgetSummary(){
+ const ids=Array.from(summaryProjectIds);
+ const body=$('summaryRows'),button=$('refreshSummary');
+ if(!ids.length){
+  setSummaryTotals({income:0,service:0,purchase:0,consumable:0});
+  body.innerHTML='<tr><td colspan="7">Pilih minimal satu proyek untuk membuat rekap.</td></tr>';
+  return;
+ }
+ button.disabled=true;
+ try{
+  const rows=[];
+  for(let offset=0;;offset+=1000){
+   const {data,error}=await db.from('transactions').select('project_id,transaction_date,type,amount').in('project_id',ids).order('transaction_date',{ascending:true}).range(offset,offset+999);
+   if(error)throw error;
+   rows.push(...(data||[]));
+   if(!data||data.length<1000)break;
+  }
+  const months=new Map(),grand={income:0,service:0,purchase:0,consumable:0};
+  for(const row of rows){
+   const month=String(row.transaction_date||'').slice(0,7);
+   if(!/^\d{4}-\d{2}$/.test(month))throw Error('Tanggal transaksi tidak valid, rekap tidak dapat dihitung.');
+   if(!months.has(month))months.set(month,{projects:new Set(),income:0,service:0,purchase:0,consumable:0});
+   const totals=months.get(month),amount=Number(row.amount)||0;
+   totals.projects.add(String(row.project_id));
+   if(Object.prototype.hasOwnProperty.call(totals,row.type)){totals[row.type]+=amount;grand[row.type]+=amount}
+  }
+  setSummaryTotals(grand);
+  if(!months.size){body.innerHTML='<tr><td colspan="7">Belum ada transaksi pada proyek terpilih.</td></tr>';return}
+  body.innerHTML=Array.from(months.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(([month,totals])=>{
+   const [year,number]=month.split('-'),monthLabel=new Date(Number(year),Number(number)-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+   const balance=totals.income-totals.service-totals.purchase-totals.consumable;
+   return `<tr><td>${escapeHtml(monthLabel)}</td><td>${totals.projects.size}</td><td>${rupiah(totals.income)}</td><td>${rupiah(totals.service)}</td><td>${rupiah(totals.purchase)}</td><td>${rupiah(totals.consumable)}</td><td>${rupiah(balance)}</td></tr>`;
+  }).join('');
+ }finally{button.disabled=false}
+}
+function renderRows(rows,target='txRows'){
+ const body=$(target),isMonitor=target==='mRows';body.innerHTML='';
+ if(!rows.length){body.innerHTML=`<tr><td colspan="${isMonitor?10:11}">Belum ada transaksi.</td></tr>`;return}
+ rows.forEach(r=>{
+  const tr=document.createElement('tr');
+  [r.transaction_date,types[r.type]||r.type,r.description,r.quantity??'-',r.unit||'-',r.party||'-',r.reference_no||'-',rupiah(r.amount),r.note||'-'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+  const photoCell=document.createElement('td'),hasPhoto=Boolean(r.photo_path)||r.photo_status==='Foto';photoCell.textContent=r.photo_status||(r.photo_path?'Foto':'Kosong');
+  if(hasPhoto&&(!isMonitor||(monitorCanViewPhotos&&monitorPhotoKey))){const open=document.createElement('button');open.type='button';open.className='secondary';open.textContent='Lihat';open.onclick=()=>openTransactionPhoto(r).catch(e=>message(e.message,true));photoCell.textContent='Foto ';photoCell.appendChild(open)}
+  tr.appendChild(photoCell);
+  if(!isMonitor){
+   const actionCell=document.createElement('td'),actions=document.createElement('div');actions.className='table-actions';
+   const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>beginTransactionEdit(r);
+   const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Hapus';remove.onclick=()=>deleteTransaction(r).catch(e=>message(e.message,true));
+   actions.append(edit,remove);actionCell.appendChild(actions);tr.appendChild(actionCell);
+  }
+  body.appendChild(tr);
+ });
+}
+function bytesToBase64Url(bytes){let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function base64UrlToBytes(value){const base64=value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=');return Uint8Array.from(atob(base64),c=>c.charCodeAt(0))}
+function photoKeyStorageName(projectId){return `dnr-photo-key:${projectId}`}
+async function getAdminPhotoKey(projectId,create=false,allowPhotoReplacement=false){
+ const storageName=photoKeyStorageName(projectId),localKey=localStorage.getItem(storageName);
+ const projectHasPhotos=String(projectId)===String(activeProject)&&transactions.some(r=>r.photo_path);
+ let {data:key,error}=await db.rpc('get_or_create_project_photo_key_v1',{
+  p_project_id:projectId,p_key_base64url:localKey
+ });
+ if(error)throw error;
+ if(localKey&&key&&localKey!==key)throw Error('Kunci foto di browser ini berbeda dari kunci bersama proyek. Jangan unggah foto dari browser ini; gunakan browser yang pertama kali menyinkronkan kunci.');
+ key=key||localKey;
+ if(!key&&create){
+  if(projectHasPhotos&&!allowPhotoReplacement)throw Error('Kunci foto proyek belum tersedia di Supabase atau browser ini. Buka aplikasi dari perangkat yang masih memiliki kunci foto lama untuk menyinkronkannya.');
+  if(projectHasPhotos&&allowPhotoReplacement&&!confirm('Kunci lama tidak tersedia. Membuat kunci baru membuat foto terenkripsi lama tidak dapat dibuka; Anda perlu mengunggah ulang foto aslinya. Lanjutkan?'))throw Error('Unggah foto dibatalkan.');
+  const candidate=bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const {data,error}=await db.rpc('get_or_create_project_photo_key_v1',{
+   p_project_id:projectId,p_key_base64url:candidate
+  });
+  if(error)throw error;
+  key=data;
+ }
+ if(!key){
+  if(projectHasPhotos)throw Error('Kunci foto proyek belum tersedia di Supabase atau browser ini. Buka aplikasi dari perangkat yang masih memiliki kunci foto lama untuk menyinkronkannya.');
+  throw Error('Kunci foto proyek belum tersedia. Muat ulang aplikasi lalu coba lagi.');
+ }
+ localStorage.setItem(storageName,key);
+ return base64UrlToBytes(key);
+}
+async function uploadEncryptedPhoto(file,projectId){
+ if(!file)return null;
+ if(!file.type.startsWith('image/'))throw Error('File yang dipilih harus berupa gambar.');
+ if(file.size>10*1024*1024)throw Error('Ukuran foto maksimal 10 MB.');
+ const keyBytes=await getAdminPhotoKey(projectId,true,true),key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['encrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12)),plain=await file.arrayBuffer();
+ const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+ const payload=new Uint8Array(iv.length+encrypted.byteLength);payload.set(iv);payload.set(new Uint8Array(encrypted),iv.length);
+ const path=`${projectId}/${crypto.randomUUID()}.enc`;
+ const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,new Blob([payload],{type:'application/octet-stream'}),{contentType:'application/octet-stream',upsert:false});
+ if(error)throw error;
+ return {path,mime:file.type};
+}
+async function removeStoredPhoto(path){
+ if(!path)return;
+ const {error}=await db.storage.from(PHOTO_BUCKET).remove([path]);
+ if(error)throw error;
+}
+async function openTransactionPhoto(row){
+ const encodedKey=monitorToken?monitorPhotoKey:(activeProject?bytesToBase64Url(await getAdminPhotoKey(activeProject)):null);
+ if(!encodedKey)throw Error('Link ini tidak memiliki akses foto.');
+ const key=await crypto.subtle.importKey('raw',base64UrlToBytes(encodedKey),{name:'AES-GCM'},false,['decrypt']);
+ let signedUrl=null,mime=row.photo_mime||null;
+ if(monitorToken){
+  const {data,error}=await db.functions.invoke('get-shared-transaction-photo',{body:{token:monitorToken,transactionId:row.id}});
+  if(error)throw error;signedUrl=data?.signedUrl||null;mime=data?.photoMime||mime;
+ }else{
+  const {data,error}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(row.photo_path,60);
+  if(error)throw error;signedUrl=data?.signedUrl||null;
+ }
+ if(!signedUrl)throw Error('Tautan sementara foto tidak tersedia.');
+ const response=await fetch(signedUrl);if(!response.ok)throw Error('Foto terenkripsi tidak dapat diunduh.');
+ const encrypted=new Uint8Array(await response.arrayBuffer());if(encrypted.length<=12)throw Error('Data foto tidak valid.');
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.slice(0,12)},key,encrypted.slice(12));
+ if(currentPhotoUrl)URL.revokeObjectURL(currentPhotoUrl);
+ currentPhotoUrl=URL.createObjectURL(new Blob([plain],{type:mime||'image/jpeg'}));
+ $('photoPreview').src=currentPhotoUrl;$('photoViewer').classList.remove('hidden');$('photoViewer').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function populateProjectEditor(){const p=projects.find(x=>String(x.id)===String(activeProject));$('editProjectName').value=p?.name||'';$('editProjectCode').value=p?.code||'';$('editProjectClient').value=p?.client||'';$('updateProject').disabled=!p;$('deleteProject').disabled=!p;$('updateProject').style.opacity=p?1:.55;$('deleteProject').style.opacity=p?1:.55}
+async function loadProjects(){let {data,error}=await db.from('projects').select('*').order('created_at',{ascending:false});if(error)throw error;projects=data||[];syncSummaryProjectSelection();$('projectSelect').innerHTML='<option value="">Pilih proyek...</option>'+projects.map(p=>`<option value="${p.id}">${escapeHtml(p.code||'')} ${escapeHtml(p.name)}</option>`).join('');if(activeProject&&projects.some(p=>p.id===activeProject))$('projectSelect').value=activeProject;else if(projects.length){$('projectSelect').value=projects[0].id;activeProject=projects[0].id;await loadTransactions()}populateProjectEditor()}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadTransactions(){if(!activeProject){transactions=[];renderTotals([]);renderRows([]);return}let {data,error}=await db.from('transactions').select('*').eq('project_id',activeProject).order('transaction_date',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;transactions=data||[];renderTotals(transactions);renderRows(filtered())}
+function resetTransactionForm(){
+ editingTransactionId=null;$('txDate').value='';['txAmount','txDesc','txQty','txUnit','txParty','txRef','txNote'].forEach(id=>$(id).value='');
+ $('txPhoto').value='';$('removeTxPhoto').checked=false;$('editPhotoOptions').classList.add('hidden');
+ $('addTx').textContent='Simpan transaksi';$('cancelTxEdit').classList.add('hidden');
+}
+function beginTransactionEdit(row){
+ editingTransactionId=row.id;$('txDate').value=row.transaction_date;$('txType').value=row.type;$('txAmount').value=row.amount;
+ $('txDesc').value=row.description;$('txQty').value=row.quantity??'';$('txUnit').value=row.unit||'';
+ $('txParty').value=row.party||'';$('txRef').value=row.reference_no||'';$('txNote').value=row.note||'';
+ $('txPhoto').value='';$('removeTxPhoto').checked=false;$('editPhotoOptions').classList.toggle('hidden',!row.photo_path);
+ $('addTx').textContent='Simpan perubahan';$('cancelTxEdit').classList.remove('hidden');
+ showAdminPage('transaction-form');
+ $('transaction-form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function deleteTransaction(row){
+ if(!confirm(`Hapus transaksi "${row.description}"? Tindakan ini tidak dapat dibatalkan.`))return;
+ const {data,error}=await db.from('transactions').delete().eq('id',row.id).eq('project_id',activeProject).select('id').maybeSingle();
+ if(error)throw error;if(!data)throw Error('Transaksi tidak ditemukan atau Anda tidak memiliki izin untuk menghapusnya.');
+ await loadTransactions();
+ if(row.photo_path){try{await removeStoredPhoto(row.photo_path)}catch(e){message(`Transaksi terhapus, tetapi file foto terenkripsi belum dapat dibersihkan: ${e.message}`,true);return}}
+ message('Transaksi berhasil dihapus.');
+}
+async function deleteProject(){
+ const projectId=activeProject,project=projects.find(p=>p.id===projectId);
+ if(!project)throw Error('Pilih proyek yang akan dihapus terlebih dahulu.');
+ const rows=[];
+ for(let offset=0;;offset+=500){
+  const {data,error}=await db.from('transactions').select('photo_path').eq('project_id',projectId).range(offset,offset+499);
+  if(error)throw error;
+  rows.push(...(data||[]));
+  if(!data||data.length<500)break;
+ }
+ const photoPaths=[...new Set((rows||[]).map(row=>row.photo_path).filter(Boolean))];
+ const transactionCount=(rows||[]).length;
+ if(!confirm(`Hapus proyek "${project.name}" beserta ${transactionCount} transaksi, ${photoPaths.length} foto lampiran, dan semua link monitor terkait? Tindakan ini tidak dapat dibatalkan.`))return;
+ $('deleteProject').disabled=true;$('updateProject').disabled=true;
+ try{
+  const {error}=await db.rpc('delete_project_v1',{p_project_id:projectId});
+  if(error)throw error;
+  let photoCleanupError=null;
+  for(let offset=0;offset<photoPaths.length;offset+=100){
+   try{
+    const {error}=await db.storage.from(PHOTO_BUCKET).remove(photoPaths.slice(offset,offset+100));
+    if(error&&!photoCleanupError)photoCleanupError=error;
+   }catch(error){if(!photoCleanupError)photoCleanupError=error}
+  }
+  activeProject=null;resetTransactionForm();localStorage.removeItem(photoKeyStorageName(projectId));
+  if(currentPhotoUrl){URL.revokeObjectURL(currentPhotoUrl);currentPhotoUrl=null}
+  $('photoPreview').removeAttribute('src');$('photoViewer').classList.add('hidden');
+  try{await loadProjects();if(!activeProject)await loadTransactions();await refreshBudgetSummary()}
+  catch(error){message(`Proyek sudah dihapus, tetapi tampilan gagal dimuat ulang: ${error.message}`,true);return}
+  if(photoCleanupError){message(`Proyek sudah dihapus, tetapi file foto terenkripsi belum dapat dibersihkan: ${photoCleanupError.message||photoCleanupError}`,true);return}
+  message(`Proyek "${project.name}" beserta ${transactionCount} transaksi dan link monitornya berhasil dihapus.`);
+ }finally{populateProjectEditor()}
+}
+async function syncLocalPhotoKeys(){
+ const failures=[];
+ for(const project of projects){
+  if(!localStorage.getItem(photoKeyStorageName(project.id)))continue;
+  try{await getAdminPhotoKey(project.id)}catch(error){failures.push(`${project.name}: ${error.message}`)}
+ }
+ return failures.length?`Sinkronisasi kunci foto gagal: ${failures.join(' | ')}`:'';
+}
+async function initAdmin(){const {data:{user}}=await db.auth.getUser();$('who').textContent=user?.email||'';$('login').classList.add('hidden');$('admin').classList.remove('hidden');$('logout').classList.remove('hidden');showAdminPage('dashboard-page');await loadProjects();const photoKeyWarning=await syncLocalPhotoKeys();if(!activeProject)await loadTransactions();await refreshBudgetSummary();return photoKeyWarning}
+$('loginBtn').onclick=async()=>{try{const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;const warning=await initAdmin();message(warning||'Login berhasil.',Boolean(warning))}catch(e){message(e.message,true)}};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('addProject').onclick=async()=>{try{let name=$('projectName').value.trim();if(!name)throw Error('Nama proyek wajib diisi.');let {data:{user}}=await db.auth.getUser();let {data,error}=await db.from('projects').insert({name,code:$('projectCode').value.trim()||null,client:$('projectClient').value.trim()||null,created_by:user.id}).select().single();if(error)throw error;activeProject=data.id;$('projectName').value=$('projectCode').value=$('projectClient').value='';await loadProjects();$('projectSelect').value=activeProject;await loadTransactions();await refreshBudgetSummary();message('Proyek berhasil ditambahkan.')}catch(e){message(e.message,true)}};
+$('updateProject').onclick=async()=>{try{if(!activeProject)throw Error('Pilih proyek yang akan diedit terlebih dahulu.');let name=$('editProjectName').value.trim();if(!name)throw Error('Nama proyek wajib diisi.');$('updateProject').disabled=true;let {data,error}=await db.from('projects').update({name,code:$('editProjectCode').value.trim()||null,client:$('editProjectClient').value.trim()||null}).eq('id',activeProject).select().single();if(error)throw error;if(!data)throw Error('Tidak ada data yang diperbarui. Periksa izin UPDATE pada tabel projects (RLS).');await loadProjects();$('projectSelect').value=activeProject;populateProjectEditor();message('Informasi proyek berhasil diperbarui.')}catch(e){message(e.message,true)}finally{$('updateProject').disabled=!activeProject}};
+$('deleteProject').onclick=async()=>{try{await deleteProject()}catch(e){message(e.message,true)}};
+$('projectSelect').onchange=async e=>{activeProject=e.target.value;resetTransactionForm();populateProjectEditor();try{await loadTransactions()}catch(x){message(x.message,true)}};
+$('refresh').onclick=async()=>{try{await loadProjects();await loadTransactions();await refreshBudgetSummary();message('Data diperbarui.')}catch(e){message(e.message,true)}};
+$('summaryProjectOptions').addEventListener('change',event=>{
+ const checkbox=event.target.closest('.summary-project-checkbox');
+ if(!checkbox)return;
+ if(checkbox.checked)summaryProjectIds.add(checkbox.value);else summaryProjectIds.delete(checkbox.value);
+ updateSummaryProjectCount();
+});
+$('summarySelectAll').onclick=()=>{summaryProjectIds=new Set(projects.map(p=>String(p.id)));renderSummaryProjectOptions()};
+$('summarySelectNone').onclick=()=>{summaryProjectIds.clear();renderSummaryProjectOptions()};
+$('refreshSummary').onclick=()=>refreshBudgetSummary().catch(e=>message(e.message,true));
+document.querySelectorAll('.nav-link[data-page]').forEach(link=>link.addEventListener('click',event=>{
+ event.preventDefault();
+ showAdminPage(link.dataset.page);
+}));
+$('addTx').onclick=async()=>{
+ let uploadedPath=null,transactionSaved=false,wasEditing=Boolean(editingTransactionId);
+ try{
+  if(!activeProject)throw Error('Pilih proyek terlebih dahulu.');
+  const amount=Number($('txAmount').value),desc=$('txDesc').value.trim();
+  if(!amount||amount<=0)throw Error('Nominal harus lebih dari nol.');
+  if(!desc)throw Error('Uraian wajib diisi.');
+  const oldRow=editingTransactionId?transactions.find(r=>r.id===editingTransactionId):null;
+  if(editingTransactionId&&!oldRow)throw Error('Transaksi yang diedit tidak ditemukan. Muat ulang data lalu coba lagi.');
+  const selectedFile=$('txPhoto').files[0]||null;
+  let photoPath=oldRow?.photo_path||null,photoMime=oldRow?.photo_mime||null;
+  if(selectedFile){const uploaded=await uploadEncryptedPhoto(selectedFile,activeProject);uploadedPath=uploaded.path;photoPath=uploaded.path;photoMime=uploaded.mime}
+  else if(oldRow&&$('removeTxPhoto').checked){photoPath=null;photoMime=null}
+  const payload={
+   project_id:activeProject,transaction_date:$('txDate').value||new Date().toISOString().slice(0,10),
+   type:$('txType').value,amount,description:desc,
+   quantity:$('txQty').value?Number($('txQty').value):null,
+   unit:$('txUnit').value.trim()||null,party:$('txParty').value.trim()||null,
+   reference_no:$('txRef').value.trim()||null,note:$('txNote').value.trim()||null,
+   photo_path:photoPath,photo_mime:photoMime
+  };
+  if(editingTransactionId){
+   const {data,error}=await db.from('transactions').update(payload).eq('id',editingTransactionId).eq('project_id',activeProject).select('id').maybeSingle();
+   if(error)throw error;if(!data)throw Error('Transaksi tidak diperbarui. Periksa izin UPDATE pada tabel transactions.');
+  }else{
+   const {data:{user}}=await db.auth.getUser();
+   const {error}=await db.from('transactions').insert({...payload,created_by:user.id});
+   if(error)throw error;
+  }
+  transactionSaved=true;
+  const oldPhotoPath=oldRow?.photo_path;
+  resetTransactionForm();await loadTransactions();
+  if(oldPhotoPath&&oldPhotoPath!==photoPath){try{await removeStoredPhoto(oldPhotoPath)}catch(e){message(`Transaksi tersimpan, tetapi foto lama belum dapat dibersihkan: ${e.message}`,true);return}}
+  message(wasEditing?'Transaksi berhasil diperbarui.':'Transaksi berhasil disimpan.');
+ }catch(e){
+  if(uploadedPath&&!transactionSaved){try{await removeStoredPhoto(uploadedPath)}catch(cleanupError){message(`${e.message} File foto sementara juga gagal dibersihkan: ${cleanupError.message}`,true);return}}
+  message(e.message,true);
+ }
+};
+$('cancelTxEdit').onclick=resetTransactionForm;
+$('closePhotoViewer').onclick=()=>{$('photoViewer').classList.add('hidden');$('photoPreview').removeAttribute('src');if(currentPhotoUrl)URL.revokeObjectURL(currentPhotoUrl);currentPhotoUrl=null};
+$('period').onchange=()=>renderRows(filtered());
+$('makeShare').onclick=async()=>{
+ try{
+  if(!activeProject)throw Error('Pilih proyek terlebih dahulu.');
+  const canViewPhotos=$('sharePhotoAccess').value==='yes';
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+  const photoKey=canViewPhotos?bytesToBase64Url(await getAdminPhotoKey(activeProject,true)):null;
+  const {error}=await db.rpc('create_project_share_v2',{
+   p_project_id:activeProject,p_token:token,p_label:$('shareLabel').value.trim()||null,p_can_view_photos:canViewPhotos
+  });
+  if(error)throw error;
+  const url=location.origin+location.pathname+'?share='+token+(photoKey?'#photoKey='+encodeURIComponent(photoKey):'');
+  $('shareResult').textContent=(canViewPhotos?'Link laporan + foto (simpan dan bagikan secara terbatas): ':'Link laporan tanpa foto: ')+url;
+  $('shareResult').classList.remove('hidden');
+ }catch(e){message(e.message,true)}
+};
+async function monitor(token){
+ $('login').classList.add('hidden');$('monitor').classList.remove('hidden');
+ try{
+  const {data,error}=await db.rpc('get_shared_project_v2',{p_token:token});if(error)throw error;
+  if(!data||!data.project)throw Error('Link monitor tidak valid atau sudah dinonaktifkan.');
+  $('monitorName').textContent=data.project.name+(data.project.code?' · '+data.project.code:'');
+  monitorToken=token;monitorCanViewPhotos=data.can_view_photos===true;
+  monitorPhotoKey=monitorCanViewPhotos?new URLSearchParams(location.hash.slice(1)).get('photoKey'):null;
+  if(data.can_view_photos&&!monitorPhotoKey)message('Link ini diizinkan melihat foto, tetapi kunci foto tidak ada pada URL. Minta ulang link lengkap dari admin.',true);
+  const rows=data.transactions||[];renderTotals(rows,true);renderRows(rows,'mRows');
+ }catch(e){message(e.message,true)}
+}
+$('csv').onclick=()=>{let rows=filtered(),head=['Tanggal','Kategori','Uraian','Qty','Satuan','Vendor / pihak','No. referensi','Nominal','Catatan','Foto'];let csv=[head,...rows.map(r=>[r.transaction_date,types[r.type]||r.type,r.description,r.quantity??'',r.unit||'',r.party||'',r.reference_no||'',r.amount,r.note||'',r.photo_path?'Foto':'Kosong'])].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DNR-transaksi.csv';a.click();URL.revokeObjectURL(url)};
+$('print').onclick=()=>window.print();
+(async()=>{let token=new URLSearchParams(location.search).get('share');if(token){await monitor(token);return}let {data:{session}}=await db.auth.getSession();if(session){try{const warning=await initAdmin();if(warning)message(warning,true)}catch(e){message(e.message,true)}}})();
+</script>
+</body></html>
