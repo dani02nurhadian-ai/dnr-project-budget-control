@@ -1,0 +1,10 @@
+foto lampiran transaksi/
+*.csv
+*.pdf
+.env
+.env.*
+!.env.example
+supabase/.temp/
+node_modules/
+dist/
+.netlify/
