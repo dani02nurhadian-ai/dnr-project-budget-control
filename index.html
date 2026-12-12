@@ -90,7 +90,7 @@ button svg{width:15px;height:15px;vertical-align:middle;margin-right:6px}
   <a class="nav-link" href="#transaction-history" data-page="transaction-history"><i data-lucide="receipt-text"></i><span>Riwayat Transaksi</span></a>
   <a class="nav-link" href="#budget-summary" data-page="budget-summary"><i data-lucide="chart-no-axes-combined"></i><span>Rekapitulasi Anggaran</span></a>
   <a class="nav-link" href="#share-panel" data-page="share-panel"><i data-lucide="share-2"></i><span>Monitor Proyek</span></a>
-  <div class="sidebar-bottom"><strong>DNR Project Budget</strong>Financial overview &amp; cashflow management<br>v1.1 · Supabase connected</div>
+  <div class="sidebar-bottom"><strong>DNR Project Budget</strong>Financial overview &amp; cashflow management<br>v1.1 &middot; Supabase backend<br><a href="https://www.netlify.com/" target="_blank" rel="noopener noreferrer">This site is powered by Netlify</a></div>
 </aside>
 <header><div><h1>DNR Project Budget Control</h1><div class="muted">Kontrol cashflow proyek · Mata uang IDR</div></div><div class="right"><span id="who" class="muted"></span><button id="logout" class="secondary hidden">Keluar</button></div></header>
 <div id="message" class="notice hidden"></div>
@@ -100,6 +100,7 @@ button svg{width:15px;height:15px;vertical-align:middle;margin-right:6px}
 <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="email administrator">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
 <div style="margin-top:15px"><button id="loginBtn">Masuk</button></div>
+<p class="muted" style="margin-top:18px;text-align:center"><a href="https://www.netlify.com/" target="_blank" rel="noopener noreferrer">This site is powered by Netlify</a></p>
 </section>
 <main id="admin" class="hidden">
 <div class="card"><div class="row"><div><label>Pilih proyek</label><select id="projectSelect"><option value="">Pilih proyek...</option></select></div><div><label>&nbsp;</label><button id="refresh" class="secondary"><i data-lucide="refresh-cw"></i>Muat ulang</button></div></div></div>
@@ -164,9 +165,10 @@ button svg{width:15px;height:15px;vertical-align:middle;margin-right:6px}
 </section>
 </div>
 <script>
-const SUPABASE_URL='https://yzbqonlllebzddowbscq.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_LNBdGhdfnC6CfjcvXrGHeQ_GO-UCcpv';
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const SUPABASE_URL='YOUR_SUPABASE_PROJECT_URL';
+const SUPABASE_ANON_KEY='YOUR_SUPABASE_PUBLISHABLE_KEY';
+const hasSupabaseConfig=SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY!=='YOUR_SUPABASE_PUBLISHABLE_KEY';
+const db=hasSupabaseConfig?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
 const PHOTO_BUCKET='dnr-tx-photo-ciphertext';
 let projects=[],transactions=[],activeProject=null,editingTransactionId=null,monitorPhotoKey=null,monitorToken=null,monitorCanViewPhotos=false,currentPhotoUrl=null;
@@ -487,6 +489,6 @@ async function monitor(token){
 }
 $('csv').onclick=()=>{let rows=filtered(),head=['Tanggal','Kategori','Uraian','Qty','Satuan','Vendor / pihak','No. referensi','Nominal','Catatan','Foto'];let csv=[head,...rows.map(r=>[r.transaction_date,types[r.type]||r.type,r.description,r.quantity??'',r.unit||'',r.party||'',r.reference_no||'',r.amount,r.note||'',r.photo_path?'Foto':'Kosong'])].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DNR-transaksi.csv';a.click();URL.revokeObjectURL(url)};
 $('print').onclick=()=>window.print();
-(async()=>{let token=new URLSearchParams(location.search).get('share');if(token){await monitor(token);return}let {data:{session}}=await db.auth.getSession();if(session){try{const warning=await initAdmin();if(warning)message(warning,true)}catch(e){message(e.message,true)}}})();
+(async()=>{if(!db){$('loginBtn').disabled=true;message('Salin konfigurasi Supabase dari README.md untuk menjalankan aplikasi.',true);return}let token=new URLSearchParams(location.search).get('share');if(token){await monitor(token);return}let {data:{session}}=await db.auth.getSession();if(session){try{const warning=await initAdmin();if(warning)message(warning,true)}catch(e){message(e.message,true)}}})();
 </script>
 </body></html>
