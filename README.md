@@ -44,3 +44,4 @@ Kode proyek ini tersedia di bawah lisensi MIT. Lihat [LICENSE](LICENSE). MIT men
 ## Hosting
 
 Situs proyek ini dapat di-host di [Netlify](https://www.netlify.com/).
+“This site is powered by Netlify”
